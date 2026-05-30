@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TUI CHO BÀ COI CÁI NÀY NÈ 💌</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0a192f;
+            color: #333;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* SCREEN 1: */
+        #screen1 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #00bcd4; /* Màu xanh cá tính */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+            transition: all 0.5s ease;
+            text-align: center;
+        }
+
+        .alert-box {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 90%;
+        }
+
+        .alert-box h2 {
+            color: #ff5722;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .alert-box p {
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: #555;
+        }
+        
+        #vo-tri {
+            color: red;
+            font-weight: bold;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-around;
+            position: relative;
+            height: 60px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        #btn-yes {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        #btn-no {
+            display: none;
+            background-color: #e91e63;
+            color: white;
+            position: absolute;
+            right: 20px;
+        }
+
+        /* SCREEN 2: BÙM CHÍU LÃNG MẠN (ĐÃ ĐỔI MÀU SÁNG TRẺ TRUNG) */
+        #screen2 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Gradient từ Xanh da trời mát mẻ sang Xanh lá tươi tắn */
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 35%, #0072ff 65%, #60efff 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 1s ease;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #screen2.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Hiệu ứng lơ lửng vô tri */
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            animation: floatUp 4s linear infinite;
+            bottom: -50px;
+            opacity: 0.8;
+            pointer-events: none;
+            display: flex;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        /* Hộp quà vô tri */
+        .gift-container {
+            margin-bottom: 30px;
+            cursor: pointer;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        .gift-box {
+            font-size: 5rem;
+            transition: transform 0.3s;
+        }
+
+        .gift-box:active {
+            transform: scale(0.8);
+        }
+
+        /* Lời chúc lãng mạn */
+        .wishes-box {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 25px;
+            border-radius: 20px;
+            color: #003366;
+            max-width: 90%;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.15);
+            display: none;
+        }
+
+        .wishes-box h1 {
+            color: #fff;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            font-weight: 800;
+        }
+        
+        #wishes-section { display: none; }
+
+        /* Chữ tự chạy */
+        #typing-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: white;
+            font-weight: 600;
+            min-height: 80px;
+        }
+
+        #btn-zalo {
+            background: linear-gradient(45deg, #00f2fe, #4facfe); /* Màu xanh cyan-blue cá tính */
+            color: white;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            margin-top: 25px;
+            box-shadow: 0 0 20px rgba(0,242,254,0.6);
+            display: none;
+            text-decoration: none;
+            font-size: 1.1rem;
+            animation: portalPulse 1.5s infinite alternate;
+        }
+
+        @keyframes portalPulse {
+            0% { transform: scale(1); box-shadow: 0 0 10px rgba(0,242,254,0.5); }
+            100% { transform: scale(1.05); box-shadow: 0 0 25px rgba(0,242,254,0.9); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="screen1">
+        <div class="alert-box">
+            <h2>🎁THÔNG BÁO KHẨN🎁</h2>
+            <p>Hé lô <span id="vo-tri">CÔ BẠN VÔ TRI</span>! Hôm nay tui có món quà dành cho bà nè, bấm cái nút bên dưới sẽ có bất ngờ á!</p>
+            <div class="btn-group">
+                <button class="btn" id="btn-yes" onclick="gotoScreen2()">Có chứ!</button>
+                <button class="btn" id="btn-no" ontouchstart="moveButton()" onclick="moveButton()">Không</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen2">
+        <div class="gift-container" id="gift-section" onclick="openGift()">
+            <div class="gift-box">🎁</div>
+            <p style="color: #ffffff; margin-top: 10px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.2); animation: bounce 1s infinite alternate;">BẤM VÀO ĐÂY ĐI</p>
+        </div>
+
+        <div class="wishes-box" id="wishes-section">
+            <h1>🎉 HAPPY BIRTHDAY CÔ BẠN VÔ TRI 🎉</h1>
+            <p id="typing-text"></p>
+            <button onclick="openPortal()" id="btn-zalo">Bấm vào đây nữa nè 🚀</button>
+        </div>
+        
+        <div id="portal-loading" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: #00ff00; font-family: monospace; justify-content: center; align-items: center; flex-direction: column; z-index: 999;">
+            <p style="font-size: 1.5rem; margin-bottom: 20px;">⏳ĐỢI MỘT TÍ NHA, CÓ BẤT NGỜ CHO BÀ Á⌛ </p>
+            <p style="font-size: 1rem;" id="loading-dots">0%</p>
+        </div>
+    </div>
+
+    <script>
+        // --- HỆ THỐNG ÂM THANH "CƠM CHẠY BẰNG CODE" ---
+        let audioCtx = null;
+        function playHappyBirthday() {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const notes = [
+        {f: 523.26, d: 0.4}, {f: 523.26, d: 0.2}, {f: 587.32, d: 0.6}, {f: 523.26, d: 0.6}, {f: 698.46, d: 0.6}, {f: 659.26, d: 1.2},
+        {f: 523.26, d: 0.4}, {f: 523.26, d: 0.2}, {f: 587.32, d: 0.6}, {f: 523.26, d: 0.6}, {f: 784.00, d: 0.6}, {f: 698.46, d: 1.2},
+        {f: 523.26, d: 0.4}, {f: 523.26, d: 0.2}, {f: 1046.50, d: 0.6}, {f: 880.00, d: 0.6}, {f: 698.46, d: 0.6}, {f: 659.26, d: 0.6}, {f: 587.32, d: 0.6},
+        {f: 932.32, d: 0.4}, {f: 932.32, d: 0.2}, {f: 880.00, d: 0.6}, {f: 698.46, d: 0.6}, {f: 784.00, d: 0.6}, {f: 698.46, d: 1.2}
+        ];
+            let time = audioCtx.currentTime + 0.3;
+            notes.forEach(note => {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'triangle'; 
+                osc.frequency.setValueAtTime(note.f, time);
+                gain.gain.setValueAtTime(0.3, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + note.d - 0.05);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(time);
+                osc.stop(time + note.d);
+                time += note.d + 0.05;
+            });
+            setTimeout(playHappyBirthday, 16000);
+        }
+
+        function gotoScreen2() {
+            document.getElementById('screen1').style.transform = 'translateY(-100vh)';
+            document.getElementById('screen2').classList.add('active');
+            try { playHappyBirthday(); } catch(e) {}
+            startFloatingEmojis();
+            setTimeout(() => { document.getElementById('screen1').style.display = "none"; }, 500);
+        }
+
+        const emojis = ['🦆', '🩴', '🎂', '🎈', '💙', '✨', '🤪'];
+        function startFloatingEmojis() {
+            setInterval(() => {
+                const emoji = document.createElement('div');
+                emoji.classList.add('floating-emoji');
+                emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                emoji.style.left = (Math.random() * 70) + 15 + 'vw';
+                emoji.style.animationDuration = (Math.random() * 2 + 3) + 's'; 
+                document.body.appendChild(emoji);
+                setTimeout(() => { emoji.remove(); }, 5000);
+            }, 300);
+        }
+
+        const message = "CHÚC MỪNG SINH NHẬT cô bạn VÔ TRI. Tuổi mới chúc bà luôn vui vẻ, vô tư và xinh đẹp (còn VÔ TRI thì cứ VÔ TRI đi, cho nó vui 😆). Cảm ơn bà thời gian qua đã làm bạn với tui, nghe tui tâm sự nhiều điều, mong rằng chúng ta có thể đi chung với nhau thêm chặng đường dài phía trước. Chúc bà SINH NHẬT VUI VẺ 🎂";
+        let index = 0;
+
+        function openGift() {
+            document.getElementById('gift-section').style.display = 'none';
+            document.getElementById('wishes-section').style.display = 'block';
+            typeWriter();
+        }
+
+        function typeWriter() {
+            if (index < message.length) {
+                document.getElementById("typing-text").innerHTML += message.charAt(index);
+                index++;
+                setTimeout(typeWriter, 100); 
+            } else {
+                document.getElementById("btn-zalo").style.display = "inline-block";
+            }
+        }
+
+        // --- HÀM KÍCH HOẠT CỔNG BÍ MẬT ---
+        function openPortal() {
+            // Hiện màn hình loading đen thui kiểu hacker vô tri
+            const loading = document.getElementById('portal-loading');
+            loading.style.display = 'flex';
+            
+            let percent = 0;
+            const interval = setInterval(() => {
+                percent += 5;
+                document.getElementById('portal-loading').style.backgroundColor = (percent % 20 === 0) ? '#051105' : '#000'; // Nhấp nháy nhẹ
+                document.getElementById('loading-dots').innerText = `Độ vô tri đã đạt: ${percent}%`;
+                
+                if (percent >= 100) {
+                    clearInterval(interval);
+                    // LPT THAY LINK TRANG WEB TIẾP THEO VÀO ĐÂY NHA 👇
+                    window.location.href = "./phan2.html"; 
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
